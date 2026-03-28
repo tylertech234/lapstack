@@ -15,6 +15,9 @@ volumes:
   romm_resources:
   romm_assets:
   romm_db_data:
+  romm_library:
+    external: true
+    name: lapstack_romm_library
   portainer_data:
   code_server_config:
   uptime_kuma_data:
@@ -372,7 +375,7 @@ services:
     volumes:
       - romm_resources:/romm/resources
       - romm_assets:/romm/assets
-      - ${ROMM_LIBRARY_PATH:-./romm-library}:/romm/library
+      - romm_library:/romm/library
     healthcheck:
       test: ["CMD-SHELL", "curl -fsSL http://localhost:8080/api/heartbeat || exit 1"]
       interval: 30s
