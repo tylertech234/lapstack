@@ -1,0 +1,24 @@
+# GPU override — enables NVIDIA hardware acceleration for Jellyfin.
+#
+# Usage:
+#   docker compose -f docker-compose.yml -f docker-compose.gpu.yml up -d
+#
+# Requirements:
+#   - NVIDIA drivers installed on the host
+#   - NVIDIA Container Toolkit (Docker Desktop on Windows usually handles this)
+#   - WSL2 backend (Docker Desktop default on Windows)
+#
+# Notes:
+#   The GTX 1650 Mobile has 4 GB VRAM. Jellyfin NVENC transcoding uses very
+#   little VRAM (~200-500 MB), leaving plenty of headroom.
+#   Immich ML/face detection runs on the desktop's 4070, not here.
+
+services:
+  jellyfin:
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]

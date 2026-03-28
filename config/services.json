@@ -1,0 +1,142 @@
+{
+  "lan_ip": "192.168.88.13",
+  "desktop_ip": "192.168.88.3",
+  "local": [
+    {
+      "name": "Homarr",
+      "icon": "https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/homarr.png",
+      "port_env": "HOMARR_PORT",
+      "port_default": 7575,
+      "description": "Dashboard",
+      "category": "Infrastructure",
+      "ping_path": "/"
+    },
+    {
+      "name": "Portainer",
+      "icon": "https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/portainer.png",
+      "port_env": "PORTAINER_PORT",
+      "port_default": 9000,
+      "description": "Docker management — laptop + desktop",
+      "category": "Infrastructure",
+      "ping_path": "/api/system/status"
+    },
+    {
+      "name": "Jellyfin",
+      "icon": "https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/jellyfin.png",
+      "port_env": "JELLYFIN_PORT",
+      "port_default": 8096,
+      "description": "Media server (NVENC transcoding)",
+      "category": "Media",
+      "ping_path": "/health"
+    },
+    {
+      "name": "Immich",
+      "icon": "https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/immich.png",
+      "port_env": "IMMICH_PORT",
+      "port_default": 2283,
+      "description": "Photo library (no ML — desktop handles face detection)",
+      "category": "Media",
+      "ping_path": "/api/server/ping"
+    },
+    {
+      "name": "Syncthing",
+      "icon": "https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/syncthing.png",
+      "port_env": "SYNCTHING_GUI_PORT",
+      "port_default": 8384,
+      "description": "File sync between laptop and desktop",
+      "category": "Infrastructure",
+      "ping_path": "/rest/noauth/health"
+    },
+    {
+      "name": "WireGuard",
+      "icon": "https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/wireguard.png",
+      "port_env": "WG_UI_PORT",
+      "port_default": 51821,
+      "description": "VPN — remote access to your LAN",
+      "category": "Networking",
+      "ping_path": "/"
+    },
+    {
+      "name": "Code-server",
+      "icon": "https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/code-server.png",
+      "port_env": "CODE_SERVER_PORT",
+      "port_default": 8443,
+      "description": "VS Code in the browser",
+      "category": "Development",
+      "ping_path": "/healthz"
+    },
+    {
+      "name": "IT Tools",
+      "icon": "https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/it-tools.png",
+      "port_env": "IT_TOOLS_PORT",
+      "port_default": 8083,
+      "description": "Developer utilities (hashing, encoding, regex, etc.)",
+      "category": "Development",
+      "ping_path": "/"
+    },
+    {
+      "name": "Stirling PDF",
+      "icon": "https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/stirling-pdf.png",
+      "port_env": "STIRLING_PDF_PORT",
+      "port_default": 8084,
+      "description": "PDF toolkit (merge, split, OCR, convert)",
+      "category": "Productivity",
+      "ping_path": "/api/v1/info/status"
+    },
+    {
+      "name": "Uptime Kuma",
+      "icon": "https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/uptime-kuma.png",
+      "port_env": "UPTIME_KUMA_PORT",
+      "port_default": 3101,
+      "description": "Service monitoring — laptop + desktop",
+      "category": "Infrastructure",
+      "ping_path": "/"
+    },
+    {
+      "name": "EmulatorJS",
+      "icon": "https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/emulatorjs.png",
+      "port_env": "EMULATORJS_PLAY_PORT",
+      "port_default": 8085,
+      "description": "Retro gaming in the browser",
+      "category": "Gaming",
+      "manage_port_env": "EMULATORJS_MANAGE_PORT",
+      "manage_port_default": 3100,
+      "ping_path": "/"
+    },
+    {
+      "name": "RomM",
+      "icon": "https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/romm.png",
+      "port_env": "ROMM_PORT",
+      "port_default": 8082,
+      "description": "ROM library manager with IGDB metadata",
+      "category": "Gaming",
+      "ping_path": "/api/heartbeat"
+    }
+  ],
+  "desktop": [
+    {
+      "name": "n8n (Desktop)",
+      "icon": "https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/n8n.png",
+      "port": 5678,
+      "description": "Workflow automation — runs on the 4070 desktop",
+      "category": "Automation",
+      "ping_path": "/healthz"
+    },
+    {
+      "name": "Ollama WebUI (Desktop)",
+      "icon": "https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/ollama.png",
+      "port": 8080,
+      "description": "Local LLM chat interface (Open WebUI)",
+      "category": "AI",
+      "ping_path": "/"
+    },
+    {
+      "name": "Portainer Agent (Desktop)",
+      "icon": "https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/portainer.png",
+      "port": 9001,
+      "description": "Docker agent — managed from laptop Portainer",
+      "category": "Infrastructure",
+      "ping_path": "/"
+    }
+  ]
+}

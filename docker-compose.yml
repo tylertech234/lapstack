@@ -1,0 +1,385 @@
+networks:
+  lapstack:
+    driver: bridge
+
+volumes:
+  homarr_appdata:
+  jellyfin_config:
+  jellyfin_cache:
+  immich_upload:
+  immich_db_data:
+  syncthing_config:
+  wireguard_data:
+  emulatorjs_config:
+  emulatorjs_data:
+  romm_resources:
+  romm_assets:
+  romm_db_data:
+  portainer_data:
+  code_server_config:
+  uptime_kuma_data:
+
+services:
+  # ─── Homarr (Dashboard) ────────────────────────────────────────────────────
+  homarr:
+    image: ghcr.io/homarr-labs/homarr:latest
+    container_name: homarr
+    restart: unless-stopped
+    ports:
+      - "${HOMARR_PORT:-7575}:7575"
+    environment:
+      - TZ=${TZ}
+      - SECRET_ENCRYPTION_KEY=${HOMARR_SECRET_KEY}
+    volumes:
+      - homarr_appdata:/appdata
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:7575 || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    networks:
+      - lapstack
+
+  # ─── Portainer (Docker Management) ─────────────────────────────────────────
+  # Manage this laptop + the desktop from one UI. Install the Portainer Agent
+  # on the desktop: docker run -d -p 9001:9001 --name portainer_agent \
+  #   --restart=always -v /var/run/docker.sock:/var/run/docker.sock \
+  #   portainer/agent:latest
+  portainer:
+    image: portainer/portainer-ce:2.25.1
+    container_name: portainer
+    restart: unless-stopped
+    ports:
+      - "${PORTAINER_PORT:-9000}:9000"
+    environment:
+      - TZ=${TZ}
+    volumes:
+      - portainer_data:/data
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    healthcheck:
+      test: ["NONE"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    networks:
+      - lapstack
+
+  # ─── Jellyfin (Media Server) ───────────────────────────────────────────────
+  jellyfin:
+    image: jellyfin/jellyfin:10.10.7
+    container_name: jellyfin
+    restart: unless-stopped
+    ports:
+      - "${JELLYFIN_PORT:-8096}:8096"
+    environment:
+      - TZ=${TZ}
+      - JELLYFIN_PublishedServerUrl=${JELLYFIN_URL:-http://localhost:8096}
+    volumes:
+      - jellyfin_config:/config
+      - jellyfin_cache:/cache
+      - ${JELLYFIN_MEDIA_PATH:-./media}:/media:ro
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsSL http://localhost:8096/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    networks:
+      - lapstack
+
+  # ─── Immich (database — PostgreSQL + pgvecto.rs) ───────────────────────────
+  immich-db:
+    image: tensorchord/pgvecto-rs:pg16-v0.3.0
+    container_name: immich-db
+    restart: unless-stopped
+    environment:
+      - TZ=${TZ}
+      - POSTGRES_DB=${IMMICH_DB_NAME:-immich}
+      - POSTGRES_USER=${IMMICH_DB_USER:-immich}
+      - POSTGRES_PASSWORD=${IMMICH_DB_PASSWORD}
+      - POSTGRES_INITDB_ARGS=--data-checksums
+    volumes:
+      - immich_db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${IMMICH_DB_USER:-immich} -d ${IMMICH_DB_NAME:-immich}"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    networks:
+      - lapstack
+
+  # ─── Immich (Redis) ────────────────────────────────────────────────────────
+  immich-redis:
+    image: redis:7-alpine
+    container_name: immich-redis
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    networks:
+      - lapstack
+
+  # ─── Immich (Server — lightweight, no ML) ──────────────────────────────────
+  # ML/face detection runs on the desktop's 4070. This instance is for mobile
+  # access to a select photo library synced via Syncthing.
+  immich-server:
+    image: ghcr.io/immich-app/immich-server:release
+    container_name: immich-server
+    restart: unless-stopped
+    ports:
+      - "${IMMICH_PORT:-2283}:2283"
+    environment:
+      - TZ=${TZ}
+      - DB_HOSTNAME=immich-db
+      - DB_PORT=5432
+      - DB_DATABASE_NAME=${IMMICH_DB_NAME:-immich}
+      - DB_USERNAME=${IMMICH_DB_USER:-immich}
+      - DB_PASSWORD=${IMMICH_DB_PASSWORD}
+      - REDIS_HOSTNAME=immich-redis
+      - IMMICH_MACHINE_LEARNING_ENABLED=false
+    volumes:
+      - immich_upload:/usr/src/app/upload
+      - ${IMMICH_EXTERNAL_PATH:-./photos}:/usr/src/app/external:ro
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsSL http://localhost:2283/api/server/ping || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    depends_on:
+      immich-db:
+        condition: service_healthy
+      immich-redis:
+        condition: service_healthy
+    networks:
+      - lapstack
+
+  # ─── Syncthing (File Sync) ─────────────────────────────────────────────────
+  syncthing:
+    image: lscr.io/linuxserver/syncthing:latest
+    container_name: syncthing
+    restart: unless-stopped
+    ports:
+      - "${SYNCTHING_GUI_PORT:-8384}:8384"
+      - "22000:22000/tcp"
+      - "22000:22000/udp"
+      - "21027:21027/udp"
+    environment:
+      - TZ=${TZ}
+      - PUID=1000
+      - PGID=1000
+    volumes:
+      - syncthing_config:/config
+      - ${SYNCTHING_DATA_PATH:-./sync}:/data1
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsSL http://localhost:8384/rest/noauth/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    networks:
+      - lapstack
+
+  # ─── WireGuard (wg-easy VPN) ───────────────────────────────────────────────
+  wireguard:
+    image: ghcr.io/wg-easy/wg-easy:14
+    container_name: wireguard
+    restart: unless-stopped
+    ports:
+      - "${WG_PORT:-51820}:51820/udp"
+      - "${WG_UI_PORT:-51821}:51821/tcp"
+    environment:
+      - TZ=${TZ}
+      - WG_HOST=${WG_HOST}
+      - PASSWORD_HASH=${WG_PASSWORD_HASH}
+      - WG_DEFAULT_DNS=${WG_DNS:-1.1.1.1}
+      - WG_ALLOWED_IPS=${WG_ALLOWED_IPS:-0.0.0.0/0}
+      - LANG=en
+    volumes:
+      - wireguard_data:/etc/wireguard
+    cap_add:
+      - NET_ADMIN
+      - SYS_MODULE
+    sysctls:
+      - net.ipv4.ip_forward=1
+      - net.ipv4.conf.all.src_valid_mark=1
+    healthcheck:
+      test: ["CMD-SHELL", "wg show wg0 || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    networks:
+      - lapstack
+
+  # ─── Code-server (VS Code in Browser) ──────────────────────────────────────
+  code-server:
+    image: lscr.io/linuxserver/code-server:latest
+    container_name: code-server
+    restart: unless-stopped
+    ports:
+      - "${CODE_SERVER_PORT:-8443}:8443"
+    environment:
+      - TZ=${TZ}
+      - PUID=1000
+      - PGID=1000
+      - PASSWORD=${CODE_SERVER_PASSWORD:-}
+      - SUDO_PASSWORD=${CODE_SERVER_SUDO_PASSWORD:-}
+      - DEFAULT_WORKSPACE=/config/workspace
+    volumes:
+      - code_server_config:/config
+      - ${CODE_SERVER_PROJECTS_PATH:-./projects}:/config/workspace
+      - ./config/code-server/settings.json:/config/data/Machine/settings.json
+      - ./config/code-server/install-extensions.sh:/custom-cont-init.d/install-extensions.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsSL http://localhost:8443/healthz || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    networks:
+      - lapstack
+
+  # ─── IT Tools (Developer Utilities) ────────────────────────────────────────
+  it-tools:
+    image: corentinth/it-tools:latest
+    container_name: it-tools
+    restart: unless-stopped
+    ports:
+      - "${IT_TOOLS_PORT:-8083}:80"
+    environment:
+      - TZ=${TZ}
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsSL http://localhost:80 || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 15s
+    networks:
+      - lapstack
+
+  # ─── Stirling PDF (PDF Toolkit) ────────────────────────────────────────────
+  stirling-pdf:
+    image: stirlingtools/stirling-pdf:latest
+    container_name: stirling-pdf
+    restart: unless-stopped
+    ports:
+      - "${STIRLING_PDF_PORT:-8084}:8080"
+    environment:
+      - TZ=${TZ}
+      - DOCKER_ENABLE_SECURITY=false
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsSL http://localhost:8080/api/v1/info/status || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    networks:
+      - lapstack
+
+  # ─── Uptime Kuma (Service Monitoring) ──────────────────────────────────────
+  uptime-kuma:
+    image: louislam/uptime-kuma:1
+    container_name: uptime-kuma
+    restart: unless-stopped
+    ports:
+      - "${UPTIME_KUMA_PORT:-3002}:3001"
+    environment:
+      - TZ=${TZ}
+    volumes:
+      - uptime_kuma_data:/app/data
+    healthcheck:
+      test: ["CMD-SHELL", "node -e \"const http=require('http');const r=http.get('http://localhost:3001/api/entry-page',{timeout:5000},(res)=>{process.exit(res.statusCode===200?0:1)});r.on('error',()=>process.exit(1))\""]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    networks:
+      - lapstack
+
+  # ─── EmulatorJS (Retro Gaming in Browser) ──────────────────────────────────
+  emulatorjs:
+    image: lscr.io/linuxserver/emulatorjs:1.9.2
+    container_name: emulatorjs
+    restart: unless-stopped
+    ports:
+      - "${EMULATORJS_MANAGE_PORT:-3001}:3000"
+      - "${EMULATORJS_PLAY_PORT:-8085}:80"
+    environment:
+      - TZ=${TZ}
+      - PUID=1000
+      - PGID=1000
+    volumes:
+      - emulatorjs_config:/config
+      - emulatorjs_data:/data
+      - ${EMULATORJS_ROMS_PATH:-./roms}:/data/roms
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsSL http://localhost:80 || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    networks:
+      - lapstack
+
+  # ─── RomM (database — MariaDB) ─────────────────────────────────────────────
+  romm-db:
+    image: mariadb:11.4
+    container_name: romm-db
+    restart: unless-stopped
+    environment:
+      - TZ=${TZ}
+      - MYSQL_ROOT_PASSWORD=${ROMM_DB_ROOT_PASSWORD}
+      - MYSQL_DATABASE=${ROMM_DB_NAME:-romm}
+      - MYSQL_USER=${ROMM_DB_USER:-romm}
+      - MYSQL_PASSWORD=${ROMM_DB_PASSWORD}
+    volumes:
+      - romm_db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    networks:
+      - lapstack
+
+  # ─── RomM (ROM Library Manager) ────────────────────────────────────────────
+  romm:
+    image: rommapp/romm:latest
+    container_name: romm
+    restart: unless-stopped
+    ports:
+      - "${ROMM_PORT:-8082}:8080"
+    environment:
+      - TZ=${TZ}
+      - DB_HOST=romm-db
+      - DB_PORT=3306
+      - DB_NAME=${ROMM_DB_NAME:-romm}
+      - DB_USER=${ROMM_DB_USER:-romm}
+      - DB_PASSWD=${ROMM_DB_PASSWORD}
+      - ROMM_AUTH_SECRET_KEY=${ROMM_AUTH_SECRET}
+      - IGDB_CLIENT_ID=${IGDB_CLIENT_ID:-}
+      - IGDB_CLIENT_SECRET=${IGDB_CLIENT_SECRET:-}
+    volumes:
+      - romm_resources:/romm/resources
+      - romm_assets:/romm/assets
+      - ${ROMM_LIBRARY_PATH:-./romm-library}:/romm/library
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsSL http://localhost:8080/api/heartbeat || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    depends_on:
+      romm-db:
+        condition: service_healthy
+    networks:
+      - lapstack
