@@ -312,6 +312,7 @@ services:
     ports:
       - "${EMULATORJS_MANAGE_PORT:-3001}:3000"
       - "${EMULATORJS_PLAY_PORT:-8085}:80"
+      - "4001:4001"       # IPFS swarm (required for fileset download)
     environment:
       - TZ=${TZ}
       - PUID=1000
