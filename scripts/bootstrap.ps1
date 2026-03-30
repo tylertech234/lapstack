@@ -166,6 +166,9 @@ $portsToCheck = @{
     "EmulatorJS Mgmt" = 3001
     "EmulatorJS Play" = 8085
     "RomM"            = 8082
+    "NPM HTTP"        = 80
+    "NPM HTTPS"       = 443
+    "NPM Admin"       = 81
 }
 
 # Read any port overrides from .env or .env.example
@@ -314,6 +317,7 @@ $services = @(
     "syncthing",
     "wireguard",
     "code-server", "it-tools", "stirling-pdf", "uptime-kuma",
+    "npm",
     "emulatorjs",
     "romm-db", "romm"
 )
