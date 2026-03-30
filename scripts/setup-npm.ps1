@@ -124,20 +124,30 @@ Write-OK "NPM container is healthy"
 Write-Step "Installing certbot-dns-duckdns plugin"
 
 Write-Host "  Running pip install inside NPM container..." -ForegroundColor Gray
+$prevEA = $ErrorActionPreference
+$ErrorActionPreference = "Continue"
 $pipResult = docker exec npm pip3 install certbot-dns-duckdns 2>&1
-if ($LASTEXITCODE -ne 0) {
-    # Try pip instead of pip3
+$pipExit = $LASTEXITCODE
+if ($pipExit -ne 0) {
     $pipResult = docker exec npm pip install certbot-dns-duckdns 2>&1
+    $pipExit = $LASTEXITCODE
+}
+$ErrorActionPreference = $prevEA
+
+if ($pipExit -ne 0) {
+    # Check if already installed
+    $ErrorActionPreference = "Continue"
+    $checkResult = docker exec npm pip3 show certbot-dns-duckdns 2>&1
+    $ErrorActionPreference = $prevEA
     if ($LASTEXITCODE -ne 0) {
-        Write-Err "Failed to install certbot-dns-duckdns"
-        Write-Host "  Output: $pipResult" -ForegroundColor Yellow
-        Write-Host ""
-        Write-Host "  You may need to install it manually:" -ForegroundColor Yellow
-        Write-Host "    docker exec npm pip3 install certbot-dns-duckdns" -ForegroundColor White
+        Write-Err "certbot-dns-duckdns not installed and pip failed"
+        Write-Host "  Try manually: docker exec npm pip3 install certbot-dns-duckdns" -ForegroundColor Yellow
         Pop-Location; exit 1
     }
+    Write-OK "certbot-dns-duckdns plugin already installed"
+} else {
+    Write-OK "certbot-dns-duckdns plugin installed"
 }
-Write-OK "certbot-dns-duckdns plugin installed"
 
 # ── 4. Login to NPM API ──────────────────────────────────────────────────
 Write-Step "Logging in to NPM API"
@@ -332,7 +342,7 @@ foreach ($svc in $config.local) {
     try {
         $hostResp = Invoke-RestMethod -Uri "$NpmUrl/api/nginx/proxy-hosts" -Method POST `
             -Headers $npmHeaders -Body $proxyBody -ContentType "application/json"
-        Write-OK "$($svc.name) → https://$fqdn → $($svc.container_name):$($svc.container_port)"
+        Write-OK "$($svc.name) -> https://$fqdn -> $($svc.container_name):$($svc.container_port)"
         $createdCount++
     }
     catch {
@@ -385,7 +395,7 @@ foreach ($svc in $config.local) {
         try {
             $mgmtResp = Invoke-RestMethod -Uri "$NpmUrl/api/nginx/proxy-hosts" -Method POST `
                 -Headers $npmHeaders -Body $mgmtBody -ContentType "application/json"
-            Write-OK "EmulatorJS (Manage) → https://$mgmtFqdn → $($svc.container_name):$($svc.manage_container_port)"
+            Write-OK "EmulatorJS (Manage) -> https://$mgmtFqdn -> $($svc.container_name):$($svc.manage_container_port)"
             $createdCount++
         }
         catch {
@@ -407,7 +417,7 @@ if ($skippedCount -gt 0) {
 }
 Write-Host ""
 Write-Host "  Your HTTPS service URLs:" -ForegroundColor White
-Write-Host "  ─────────────────────────────────────────────" -ForegroundColor Gray
+Write-Host "  ---------------------------------------------" -ForegroundColor Gray
 
 foreach ($svc in $config.local) {
     $fqdn = "$($svc.subdomain).$baseDomain"
@@ -421,12 +431,12 @@ Write-Host ""
 Write-Host "  DNS resolution note:" -ForegroundColor White
 Write-Host "  All *.lapstack.duckdns.org subdomains resolve to $lanIp" -ForegroundColor Gray
 Write-Host "  This works because:" -ForegroundColor Gray
-Write-Host "    1. DuckDNS points lapstack.duckdns.org → $lanIp" -ForegroundColor Gray
+Write-Host "    1. DuckDNS points lapstack.duckdns.org -> $lanIp" -ForegroundColor Gray
 Write-Host "    2. NPM on $($lanIp):443 terminates TLS and routes by hostname" -ForegroundColor Gray
 Write-Host "    3. The wildcard cert covers all *.lapstack.duckdns.org" -ForegroundColor Gray
 Write-Host ""
 Write-Host "  Important: For subdomains to work, you need DNS resolution." -ForegroundColor Yellow
-Write-Host "  Option A: Use your router's DNS to point *.lapstack.duckdns.org → $lanIp" -ForegroundColor Gray
+Write-Host "  Option A: Use your router's DNS to point *.lapstack.duckdns.org -> $lanIp" -ForegroundColor Gray
 Write-Host "  Option B: Add entries to your hosts file (C:\Windows\System32\drivers\etc\hosts):" -ForegroundColor Gray
 Write-Host ""
 
@@ -438,7 +448,7 @@ Write-Host ""
 Write-Host "  Option C: Use the generate-hosts.ps1 script (coming soon)" -ForegroundColor Gray
 Write-Host ""
 Write-Host "  To update Homarr dashboard with HTTPS URLs:" -ForegroundColor White
-Write-Host "    .\scripts\setup-homarr.ps1 -ApiKey 'YOUR_KEY' -UseHttps" -ForegroundColor White
+Write-Host "    .\scripts\setup-homarr.ps1 -ApiKey YOUR_API_KEY -UseHttps" -ForegroundColor White
 Write-Host ""
 
 Pop-Location
