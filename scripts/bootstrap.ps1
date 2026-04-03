@@ -161,7 +161,6 @@ $portsToCheck = @{
     "WireGuard UI"    = 51821
     "Code-server"     = 8443
     "IT Tools"        = 8083
-    "Stirling PDF"    = 8084
     "Uptime Kuma"     = 3002
     "EmulatorJS Mgmt" = 3001
     "EmulatorJS Play" = 8085
@@ -184,7 +183,6 @@ if (Test-Path ".env") {
         if ($line -match '^\s*WG_UI_PORT\s*=\s*(\d+)') { $portsToCheck["WireGuard UI"] = [int]$Matches[1] }
         if ($line -match '^\s*CODE_SERVER_PORT\s*=\s*(\d+)') { $portsToCheck["Code-server"] = [int]$Matches[1] }
         if ($line -match '^\s*IT_TOOLS_PORT\s*=\s*(\d+)') { $portsToCheck["IT Tools"] = [int]$Matches[1] }
-        if ($line -match '^\s*STIRLING_PDF_PORT\s*=\s*(\d+)') { $portsToCheck["Stirling PDF"] = [int]$Matches[1] }
         if ($line -match '^\s*UPTIME_KUMA_PORT\s*=\s*(\d+)') { $portsToCheck["Uptime Kuma"] = [int]$Matches[1] }
         if ($line -match '^\s*EMULATORJS_MANAGE_PORT\s*=\s*(\d+)') { $portsToCheck["EmulatorJS Mgmt"] = [int]$Matches[1] }
         if ($line -match '^\s*EMULATORJS_PLAY_PORT\s*=\s*(\d+)') { $portsToCheck["EmulatorJS Play"] = [int]$Matches[1] }
@@ -316,7 +314,7 @@ $services = @(
     "immich-db", "immich-redis", "immich-server",
     "syncthing",
     "wireguard",
-    "code-server", "it-tools", "stirling-pdf", "uptime-kuma",
+    "code-server", "it-tools", "uptime-kuma",
     "npm",
     "emulatorjs",
     "romm-db", "romm"
@@ -382,7 +380,6 @@ Write-Host "  Syncthing             http://${host_ip}:$(Get-EnvPort 'SYNCTHING_G
 Write-Host "  WireGuard Admin       http://${host_ip}:$(Get-EnvPort 'WG_UI_PORT' 51821)" -ForegroundColor Green
 Write-Host "  Code-server (VS Code) http://${host_ip}:$(Get-EnvPort 'CODE_SERVER_PORT' 8443)" -ForegroundColor Green
 Write-Host "  IT Tools              http://${host_ip}:$(Get-EnvPort 'IT_TOOLS_PORT' 8083)" -ForegroundColor Green
-Write-Host "  Stirling PDF          http://${host_ip}:$(Get-EnvPort 'STIRLING_PDF_PORT' 8084)" -ForegroundColor Green
 Write-Host "  Uptime Kuma           http://${host_ip}:$(Get-EnvPort 'UPTIME_KUMA_PORT' 3002)" -ForegroundColor Green
 Write-Host "  EmulatorJS (Manage)   http://${host_ip}:$(Get-EnvPort 'EMULATORJS_MANAGE_PORT' 3001)" -ForegroundColor Green
 Write-Host "  EmulatorJS (Play)     http://${host_ip}:$(Get-EnvPort 'EMULATORJS_PLAY_PORT' 8085)" -ForegroundColor Green

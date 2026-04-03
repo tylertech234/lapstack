@@ -18,7 +18,6 @@ Designed as the always-on lightweight companion to a beefier 4070 desktop stack.
 | **WireGuard** | `:51820` / `:51821` | VPN for remote access from anywhere |
 | **Code-server** | `:8443` | VS Code in the browser |
 | **IT Tools** | `:8083` | Developer utilities (JWT, hash, base64, UUID, regex…) |
-| **Stirling PDF** | `:8084` | PDF toolkit (merge, split, OCR, convert, compress) |
 | **Uptime Kuma** | `:3002` | Service monitoring for both machines |
 | **EmulatorJS** | `:3001` / `:8085` | Retro gaming in the browser (NES, SNES, GBA, N64, PS1…) |
 | **RomM** | `:8082` | ROM library manager with IGDB metadata + cover art |
@@ -60,11 +59,11 @@ exposed service binds to a configurable host port defined in `.env`.
 │                              │ (NVENC)   │ (Postgres)   │             │
 │                              │           └──────────────┘             │
 │                                                                         │
-│  ┌───────────┐  ┌──────────┐  ┌──────────┐  ┌──────────┐             │
-│  │code-server│  │ IT Tools │  │ Stirling │  │  Uptime  │             │
-│  │ :8443     │  │ :8083    │  │   PDF    │  │   Kuma   │             │
-│  └───────────┘  └──────────┘  │ :8084    │  │  :3002   │             │
-│                                └──────────┘  └────┬─────┘             │
+│  ┌───────────┐  ┌──────────┐  ┌──────────┐                           │
+│  │code-server│  │ IT Tools │  │  Uptime  │                           │
+│  │ :8443     │  │ :8083    │  │   Kuma   │                           │
+│  └───────────┘  └──────────┘  │  :3002   │                           │
+│                                └────┬─────┘                           │
 │  ┌──────────┐  ┌───────────┐  ┌──────┐           │ monitors both     │
 │  │EmulatorJS│  │   RomM    │  │  WG  │◄── phone  │ machines          │
 │  │:3001/:85 │  │  :8082    │  │:51820│           │                    │
@@ -240,12 +239,7 @@ Open `http://localhost:8083`. No setup needed — 80+ developer utilities ready
 to use: JWT decoder, hash generators, UUID, cron expression parser, regex
 tester, base64, color converter, YAML/JSON converter, and more.
 
-### 10. Stirling PDF
-
-Open `http://localhost:8084`. No setup needed — merge, split, compress, OCR,
-convert, watermark, sign, and manipulate PDFs entirely in the browser.
-
-### 11. Uptime Kuma (Monitoring)
+### 10. Uptime Kuma (Monitoring)
 
 Open `http://localhost:3002` and create your admin account. Add monitors for:
 - Every service in this stack (use the container ports via Docker network)
@@ -254,7 +248,7 @@ Open `http://localhost:3002` and create your admin account. Add monitors for:
 
 Supports notifications via Discord, Telegram, email, ntfy, and more.
 
-### 12. EmulatorJS (Retro Gaming)
+### 11. EmulatorJS (Retro Gaming)
 
 1. Open `http://localhost:3001` — this is the **management UI**
 2. Drop ROMs into `./roms/{system}/` (e.g. `./roms/gba/`, `./roms/snes/`)

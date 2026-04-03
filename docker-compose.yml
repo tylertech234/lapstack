@@ -270,25 +270,6 @@ services:
     networks:
       - lapstack
 
-  # ─── Stirling PDF (PDF Toolkit) ────────────────────────────────────────────
-  stirling-pdf:
-    image: stirlingtools/stirling-pdf:latest
-    container_name: stirling-pdf
-    restart: unless-stopped
-    ports:
-      - "${STIRLING_PDF_PORT:-8084}:8080"
-    environment:
-      - TZ=${TZ}
-      - DOCKER_ENABLE_SECURITY=false
-    healthcheck:
-      test: ["CMD-SHELL", "curl -fsSL http://localhost:8080/api/v1/info/status || exit 1"]
-      interval: 30s
-      timeout: 10s
-      retries: 3
-      start_period: 30s
-    networks:
-      - lapstack
-
   # ─── Uptime Kuma (Service Monitoring) ──────────────────────────────────────
   uptime-kuma:
     image: louislam/uptime-kuma:1

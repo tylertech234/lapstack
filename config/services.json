@@ -108,19 +108,6 @@
       "ping_path": "/"
     },
     {
-      "name": "Stirling PDF",
-      "icon": "https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/stirling-pdf.png",
-      "port_env": "STIRLING_PDF_PORT",
-      "port_default": 8084,
-      "subdomain": "pdf",
-      "container_name": "stirling-pdf",
-      "container_port": 8080,
-      "websocket": false,
-      "description": "PDF toolkit (merge, split, OCR, convert)",
-      "category": "Productivity",
-      "ping_path": "/api/v1/info/status"
-    },
-    {
       "name": "Uptime Kuma",
       "icon": "https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/uptime-kuma.png",
       "port_env": "UPTIME_KUMA_PORT",
