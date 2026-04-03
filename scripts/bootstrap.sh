@@ -180,7 +180,7 @@ fi
 step "Checking port availability"
 
 PORTS_TO_CHECK=(7575 9000 8096 2283 8384 22000 51820 51821 8443 8083 8084 3002 3001 8085 8082)
-PORT_NAMES=("Homarr" "Portainer" "Jellyfin" "Immich" "Syncthing GUI" "Syncthing Sync" "WireGuard" "WireGuard UI" "Code-server" "IT Tools" "Stirling PDF" "Uptime Kuma" "EmulatorJS Mgmt" "EmulatorJS Play" "RomM")
+PORT_NAMES=("Homarr" "Portainer" "Jellyfin" "Immich" "Syncthing GUI" "Syncthing Sync" "WireGuard" "WireGuard UI" "Code-server" "IT Tools" "Uptime Kuma" "EmulatorJS Mgmt" "EmulatorJS Play" "RomM")
 CONFLICTS=0
 
 for i in "${!PORTS_TO_CHECK[@]}"; do
@@ -288,7 +288,7 @@ SERVICES=(
     immich-db immich-redis immich-server
     syncthing
     wireguard
-    code-server it-tools stirling-pdf uptime-kuma
+    code-server it-tools uptime-kuma
     emulatorjs
     romm-db romm
 )
@@ -356,7 +356,6 @@ echo -e "  ${C_GREEN}Syncthing             http://${HOST_IP}:$(get_port SYNCTHIN
 echo -e "  ${C_GREEN}WireGuard Admin       http://${HOST_IP}:$(get_port WG_UI_PORT 51821)${C_RESET}"
 echo -e "  ${C_GREEN}Code-server (VS Code) http://${HOST_IP}:$(get_port CODE_SERVER_PORT 8443)${C_RESET}"
 echo -e "  ${C_GREEN}IT Tools              http://${HOST_IP}:$(get_port IT_TOOLS_PORT 8083)${C_RESET}"
-echo -e "  ${C_GREEN}Stirling PDF          http://${HOST_IP}:$(get_port STIRLING_PDF_PORT 8084)${C_RESET}"
 echo -e "  ${C_GREEN}Uptime Kuma           http://${HOST_IP}:$(get_port UPTIME_KUMA_PORT 3002)${C_RESET}"
 echo -e "  ${C_GREEN}EmulatorJS (Manage)   http://${HOST_IP}:$(get_port EMULATORJS_MANAGE_PORT 3001)${C_RESET}"
 echo -e "  ${C_GREEN}EmulatorJS (Play)     http://${HOST_IP}:$(get_port EMULATORJS_PLAY_PORT 8085)${C_RESET}"
